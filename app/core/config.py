@@ -1,7 +1,34 @@
 from functools import lru_cache
 
-from pydantic import SecretStr
+from pydantic import BaseModel, ConfigDict, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class _ConfigSlice(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+
+class OpenAIConfig(_ConfigSlice):
+    api_key: SecretStr
+    embedding_model: str
+
+
+class CohereConfig(_ConfigSlice):
+    api_key: SecretStr
+
+
+class WeaviateConfig(_ConfigSlice):
+    http_url: str
+    grpc_host: str
+    grpc_port: int
+
+
+class RedisConfig(_ConfigSlice):
+    url: str
+
+
+class RetrieverConfig(_ConfigSlice):
+    max_iterations: int
 
 
 class Settings(BaseSettings):
@@ -24,6 +51,33 @@ class Settings(BaseSettings):
     retriever_max_iterations: int = 3
 
     log_level: str = "INFO"
+
+    @property
+    def openai(self) -> OpenAIConfig:
+        return OpenAIConfig(
+            api_key=self.openai_api_key,
+            embedding_model=self.openai_embedding_model,
+        )
+
+    @property
+    def cohere(self) -> CohereConfig:
+        return CohereConfig(api_key=self.cohere_api_key)
+
+    @property
+    def weaviate(self) -> WeaviateConfig:
+        return WeaviateConfig(
+            http_url=self.weaviate_http_url,
+            grpc_host=self.weaviate_grpc_host,
+            grpc_port=self.weaviate_grpc_port,
+        )
+
+    @property
+    def redis(self) -> RedisConfig:
+        return RedisConfig(url=self.redis_url)
+
+    @property
+    def retriever(self) -> RetrieverConfig:
+        return RetrieverConfig(max_iterations=self.retriever_max_iterations)
 
 
 @lru_cache(maxsize=1)
