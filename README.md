@@ -28,3 +28,12 @@ make up                    # start weaviate + redis + api + ui
 ```
 
 Common targets: `make lint`, `make format`, `make test`, `make down`, `make logs`.
+
+## Verify infra is healthy
+
+```bash
+docker compose ps                                       # all services Up / healthy
+curl -sf http://localhost:8080/v1/.well-known/ready     # weaviate ready (exit 0)
+docker compose exec -T redis redis-cli ping             # PONG
+curl -sf http://localhost:8000/health                   # {"status":"ok"}
+```
