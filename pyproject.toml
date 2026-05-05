@@ -8,6 +8,7 @@ authors = [{ name = "Harshit" }]
 dependencies = [
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
+    "structlog>=24.4",
 ]
 
 [project.optional-dependencies]
