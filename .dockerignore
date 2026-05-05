@@ -1,0 +1,57 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Virtual envs
+.venv
+venv
+env
+
+# Python caches
+__pycache__
+*.py[cod]
+*$py.class
+*.egg-info
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# Build artifacts
+dist
+build
+
+# Dev / IDE
+.vscode
+.idea
+*.swp
+.DS_Store
+Thumbs.db
+
+# Env files (secrets)
+.env
+.env.*
+!.env.example
+
+# Not needed at image build time
+docs
+tests
+data
+
+# Docker / compose
+Dockerfile*
+.dockerignore
+docker-compose.yml
+docker-compose.*.yml
+
+# CI / hooks
+.pre-commit-config.yaml
+.github
+
+# Logs / notebooks
+*.log
+.ipynb_checkpoints
+
+# Misc
+Makefile
