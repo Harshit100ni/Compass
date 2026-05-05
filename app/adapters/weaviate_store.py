@@ -4,12 +4,13 @@ from urllib.parse import urlparse
 import weaviate
 from weaviate.classes.config import Configure, DataType, Property
 from weaviate.classes.data import DataObject
-from weaviate.classes.query import Filter
+from weaviate.classes.query import Filter, HybridFusion, MetadataQuery
 
 from app.core import WeaviateConfig
-from app.protocols import Chunk
+from app.protocols import Chunk, RetrievedChunk
 
 COLLECTION_NAME = "HandbookChunk"
+_VECTOR_NAME = "content"
 _NAMESPACE = uuid.NAMESPACE_DNS
 
 
@@ -41,7 +42,7 @@ class WeaviateStore:
             return
         await self._client.collections.create(
             name=COLLECTION_NAME,
-            vector_config=Configure.Vectors.self_provided(),
+            vector_config=[Configure.Vectors.self_provided(name=_VECTOR_NAME)],
             properties=[
                 Property(name="content", data_type=DataType.TEXT),
                 Property(name="source", data_type=DataType.TEXT),
@@ -68,7 +69,7 @@ class WeaviateStore:
                     "section_number": chunk.section_number,
                     "chunk_index": chunk.chunk_index,
                 },
-                vector=vector,
+                vector={_VECTOR_NAME: vector},
                 uuid=chunk_uuid(chunk.source, chunk.chunk_index),
             )
             for chunk, vector in zip(chunks, embeddings, strict=True)
@@ -78,3 +79,35 @@ class WeaviateStore:
             raise RuntimeError(
                 f"Weaviate upsert had {len(response.errors)} failures: {response.errors}"
             )
+
+    async def hybrid_search(
+        self,
+        query: str,
+        query_vector: list[float],
+        limit: int,
+        alpha: float,
+    ) -> list[RetrievedChunk]:
+        collection = self._client.collections.get(COLLECTION_NAME)
+        response = await collection.query.hybrid(
+            query=query,
+            vector=query_vector,
+            target_vector=_VECTOR_NAME,
+            alpha=alpha,
+            limit=limit,
+            fusion_type=HybridFusion.RELATIVE_SCORE,
+            return_metadata=MetadataQuery(score=True),
+        )
+        return [
+            RetrievedChunk(
+                chunk=Chunk(
+                    content=obj.properties["content"],
+                    source=obj.properties["source"],
+                    doc_title=obj.properties["doc_title"],
+                    header_path=obj.properties["header_path"],
+                    section_number=obj.properties["section_number"],
+                    chunk_index=int(obj.properties["chunk_index"]),
+                ),
+                score=obj.metadata.score or 0.0,
+            )
+            for obj in response.objects
+        ]
