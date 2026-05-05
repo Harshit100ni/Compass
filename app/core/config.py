@@ -29,6 +29,9 @@ class RedisConfig(_ConfigSlice):
 
 class RetrieverConfig(_ConfigSlice):
     max_iterations: int
+    hybrid_alpha: float
+    top_k_retrieve: int
+    top_k_rerank: int
 
 
 class Settings(BaseSettings):
@@ -49,6 +52,9 @@ class Settings(BaseSettings):
 
     openai_embedding_model: str = "text-embedding-3-small"
     retriever_max_iterations: int = 3
+    retriever_hybrid_alpha: float = 0.6
+    retriever_top_k_retrieve: int = 25
+    retriever_top_k_rerank: int = 5
 
     log_level: str = "INFO"
 
@@ -77,7 +83,12 @@ class Settings(BaseSettings):
 
     @property
     def retriever(self) -> RetrieverConfig:
-        return RetrieverConfig(max_iterations=self.retriever_max_iterations)
+        return RetrieverConfig(
+            max_iterations=self.retriever_max_iterations,
+            hybrid_alpha=self.retriever_hybrid_alpha,
+            top_k_retrieve=self.retriever_top_k_retrieve,
+            top_k_rerank=self.retriever_top_k_rerank,
+        )
 
 
 @lru_cache(maxsize=1)
