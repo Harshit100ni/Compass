@@ -30,6 +30,9 @@ class RedisMemoryStore:
     async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:
         await self._client.aclose()
 
+    async def ping(self) -> bool:
+        return bool(await self._client.ping())
+
     async def get(self, session_id: str) -> SessionMemory:
         summary_key, buffer_key = session_keys(session_id)
         async with self._client.pipeline() as pipe:

@@ -37,6 +37,9 @@ class WeaviateStore:
     async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:
         await self._client.close()
 
+    async def is_ready(self) -> bool:
+        return await self._client.is_ready()
+
     async def ensure_collection(self) -> None:
         if await self._client.collections.exists(COLLECTION_NAME):
             return
