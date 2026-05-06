@@ -196,4 +196,4 @@ The assessment build accepts only `.md` files via a synchronous endpoint. For pr
 - [docs/architecture.md](docs/architecture.md) — system + LangGraph flow diagrams, agent rationale, memory model, citation strategy, trade-offs
 - [docs/api.md](docs/api.md) — endpoint reference with `curl` examples and the error envelope shape
 - [docs/sample_conversations.md](docs/sample_conversations.md) — captured multi-turn dialogues against the running stack
-- [docs/chunking_and_embedding.md](docs/chunking_and_embedding.md) — discovery / research notes on chunk size, overlap, header prepending, and the evidence behind each choice
+- [docs/discovery.md](docs/discovery.md) — discovery / research notes on chunk size, overlap, header prepending, and the evidence behind each choice

@@ -107,7 +107,7 @@ The answerer produces both:
 1. **Inline markers** in the answer text: `... 24 working days of paid annual leave [Leave Policy §2.1] ...`. Easy to scan; flow with the prose.
 2. **Structured citation list** (`source`, `doc_title`, `header_path`, `section_number`) returned alongside the answer. The UI renders it as an expandable "Sources" panel; programmatic clients can build linked citations without parsing the answer text.
 
-Both come from the same chunks the retriever surfaced. Header paths and section numbers are produced by the chunker's header-aware split (see [chunking_and_embedding.md](chunking_and_embedding.md)).
+Both come from the same chunks the retriever surfaced. Header paths and section numbers are produced by the chunker's header-aware split (see [discovery.md](discovery.md)).
 
 ## Error handling at the boundary
 
