@@ -3,7 +3,7 @@
 UV ?= uv
 COMPOSE ?= docker compose
 
-.PHONY: help install lock sync format lint check test hooks pre-commit up down restart logs ps clean
+.PHONY: help install lock sync format lint check test hooks pre-commit up down restart build rebuild logs ps clean
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -41,6 +41,12 @@ down: ## Stop the docker-compose stack
 	$(COMPOSE) down
 
 restart: down up ## Restart the docker-compose stack
+
+build: ## Build docker images without cache
+	$(COMPOSE) build --no-cache
+
+rebuild: ## Rebuild images and restart the stack
+	$(COMPOSE) up --build -d
 
 logs: ## Tail docker-compose logs
 	$(COMPOSE) logs -f
