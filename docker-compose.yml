@@ -62,6 +62,8 @@ services:
       - "${UI_PORT}:8501"
     env_file:
       - .env
+    environment:
+      COMPASS_API_URL: http://api:8000
     depends_on:
       - api
     healthcheck:
