@@ -3,7 +3,7 @@ import json
 import structlog
 from langgraph.graph import END, START, StateGraph
 
-from app.agents.prompts import RETRIEVER_PERSONA
+from app.agents.retriever.prompt import RETRIEVER_PERSONA
 from app.agents.retriever.routing import route_after_tool, route_from_agent
 from app.agents.retriever.state import RetrieverState
 from app.protocols import LLM, Embedder, Message, Reranker, RetrievedChunk, VectorStore

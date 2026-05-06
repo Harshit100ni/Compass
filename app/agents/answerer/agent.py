@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from app.agents.prompts import ANSWERER_PERSONA
+from app.agents.answerer.prompt import ANSWERER_PERSONA
 from app.protocols import LLM, Message, RetrievedChunk
 
 

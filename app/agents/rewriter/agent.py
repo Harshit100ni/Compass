@@ -1,4 +1,4 @@
-from app.agents.prompts import REWRITER_PERSONA
+from app.agents.rewriter.prompt import REWRITER_PERSONA
 from app.protocols import LLM, Message, Turn
 
 

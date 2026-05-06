@@ -1,4 +1,4 @@
-from app.agents.prompts import SCOPE_GUARD_PERSONA
+from app.agents.scope_guard.prompt import SCOPE_GUARD_PERSONA
 from app.protocols import LLM, Message
 
 
