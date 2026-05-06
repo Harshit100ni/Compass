@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.lifespan import lifespan
 from app.api.metadata import API_DESCRIPTION, API_TITLE, API_VERSION, OPENAPI_TAGS
-from app.api.routes import chat, health, upload
+from app.api.routes import api_router
 
 app = FastAPI(
     title=API_TITLE,
@@ -19,6 +19,4 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.include_router(health.router)
-app.include_router(chat.router)
-app.include_router(upload.router)
+app.include_router(api_router)
