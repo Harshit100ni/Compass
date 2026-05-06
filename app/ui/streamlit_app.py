@@ -42,36 +42,31 @@ def _render_error(exc: Exception, base_url: str) -> None:
         st.error(f"API unreachable at {base_url}")
 
 
-def _readiness_badge(client: CompassClient) -> tuple[str, str]:
+def _readiness_icon(client: CompassClient) -> str:
     try:
         info = client.ready()
     except Exception:
-        return ("🔴", f"Unreachable at {client.base_url}")
+        return "🔴"
     if info.get("status") == "ok":
-        return ("🟢", "Healthy")
-    return (
-        "🟠",
-        f"Degraded (weaviate={info.get('weaviate', '?')}, redis={info.get('redis', '?')})",
-    )
+        return "🟢"
+    return "🟠"
 
 
 if "session_id" not in st.session_state:
     st.session_state.session_id = uuid.uuid4().hex
 if "messages" not in st.session_state:
     st.session_state.messages = []
+if "uploader_key" not in st.session_state:
+    st.session_state.uploader_key = 0
+if "upload_success_msg" not in st.session_state:
+    st.session_state.upload_success_msg = None
 
 client = _get_client()
 
 with st.sidebar:
-    icon, label = _readiness_badge(client)
-    st.markdown(f"### {icon} API: {label}")
-    st.caption(client.base_url)
+    st.markdown(f"# {_readiness_icon(client)}")
 
-    st.divider()
-
-    st.markdown("### Session")
-    st.code(st.session_state.session_id, language=None)
-    if st.button("New session", use_container_width=True):
+    if st.button("New chat", use_container_width=True):
         st.session_state.session_id = uuid.uuid4().hex
         st.session_state.messages = []
         st.rerun()
@@ -79,11 +74,17 @@ with st.sidebar:
     st.divider()
 
     st.markdown("### Documents")
+
+    if st.session_state.upload_success_msg:
+        st.success(st.session_state.upload_success_msg)
+        st.session_state.upload_success_msg = None
+
     uploaded = st.file_uploader(
         "Add markdown files",
         type=["md"],
         accept_multiple_files=True,
         label_visibility="collapsed",
+        key=f"uploader-{st.session_state.uploader_key}",
     )
     if uploaded and st.button(
         f"Index {len(uploaded)} file(s)", use_container_width=True, type="primary"
@@ -95,10 +96,12 @@ with st.sidebar:
             except Exception as exc:
                 _render_error(exc, client.base_url)
             else:
-                st.success(
+                st.session_state.upload_success_msg = (
                     f"Indexed {result['chunks_indexed']} chunks across "
                     f"{len(result['files'])} file(s)"
                 )
+                st.session_state.uploader_key += 1
+                st.rerun()
 
 st.title("Compass")
 st.caption("Conversational HR policy navigator")
