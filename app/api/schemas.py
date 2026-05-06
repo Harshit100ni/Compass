@@ -34,3 +34,13 @@ class HealthStatus(BaseModel):
     status: str
     weaviate: str
     redis: str
+
+
+class ErrorDetail(BaseModel):
+    code: str
+    message: str
+    request_id: str | None = None
+
+
+class ErrorEnvelope(BaseModel):
+    error: ErrorDetail
