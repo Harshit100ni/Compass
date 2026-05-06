@@ -58,8 +58,10 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 if "uploader_key" not in st.session_state:
     st.session_state.uploader_key = 0
-if "upload_success_msg" not in st.session_state:
-    st.session_state.upload_success_msg = None
+if "indexing" not in st.session_state:
+    st.session_state.indexing = False
+if "upload_banner" not in st.session_state:
+    st.session_state.upload_banner = None
 
 client = _get_client()
 
@@ -82,9 +84,16 @@ with st.sidebar:
 
     st.markdown("### Documents")
 
-    if st.session_state.upload_success_msg:
-        st.success(st.session_state.upload_success_msg)
-        st.session_state.upload_success_msg = None
+    banner = st.session_state.upload_banner
+    if banner:
+        kind, message, *extra = banner
+        if kind == "success":
+            st.success(message)
+        else:
+            st.error(message)
+            if extra and extra[0]:
+                st.caption(f"request_id: {extra[0]}")
+        st.session_state.upload_banner = None
 
     uploaded = st.file_uploader(
         "Add markdown files",
@@ -93,22 +102,39 @@ with st.sidebar:
         label_visibility="collapsed",
         key=f"uploader-{st.session_state.uploader_key}",
     )
-    if uploaded and st.button(
-        f"Index {len(uploaded)} file(s)", use_container_width=True, type="primary"
-    ):
-        with st.spinner("Indexing..."):
+    if uploaded:
+        is_indexing = st.session_state.indexing
+        button_label = "⏳ Indexing..." if is_indexing else f"Index {len(uploaded)} file(s)"
+        if st.button(
+            button_label,
+            use_container_width=True,
+            type="primary",
+            disabled=is_indexing,
+        ):
+            st.session_state.indexing = True
+            st.rerun()
+
+        if is_indexing:
             try:
                 files = [(f.name, f.getvalue()) for f in uploaded]
                 result = client.upload(files)
-            except Exception as exc:
-                _render_error(exc, client.base_url)
+            except CompassError as exc:
+                st.session_state.upload_banner = ("error", exc.message, exc.request_id)
+            except Exception:
+                st.session_state.upload_banner = (
+                    "error",
+                    f"API unreachable at {client.base_url}",
+                    None,
+                )
             else:
-                st.session_state.upload_success_msg = (
+                st.session_state.upload_banner = (
+                    "success",
                     f"Indexed {result['chunks_indexed']} chunks across "
-                    f"{len(result['files'])} file(s)"
+                    f"{len(result['files'])} file(s)",
                 )
                 st.session_state.uploader_key += 1
-                st.rerun()
+            st.session_state.indexing = False
+            st.rerun()
 
 st.title("Compass")
 st.caption("Conversational HR policy navigator")
