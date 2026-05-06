@@ -76,6 +76,30 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
+    st.divider()
+
+    st.markdown("### Documents")
+    uploaded = st.file_uploader(
+        "Add markdown files",
+        type=["md"],
+        accept_multiple_files=True,
+        label_visibility="collapsed",
+    )
+    if uploaded and st.button(
+        f"Index {len(uploaded)} file(s)", use_container_width=True, type="primary"
+    ):
+        with st.spinner("Indexing..."):
+            try:
+                files = [(f.name, f.getvalue()) for f in uploaded]
+                result = client.upload(files)
+            except Exception as exc:
+                _render_error(exc, client.base_url)
+            else:
+                st.success(
+                    f"Indexed {result['chunks_indexed']} chunks across "
+                    f"{len(result['files'])} file(s)"
+                )
+
 st.title("Compass")
 st.caption("Conversational HR policy navigator")
 
