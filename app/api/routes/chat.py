@@ -1,9 +1,8 @@
 from fastapi import APIRouter
 
 from app.agents import Citation
-from app.api.dependencies import GraphDep
+from app.api.dependencies import ChatServiceDep
 from app.api.schemas import ChatRequest, ChatResponse, CitationModel
-from app.orchestrator import initial_turn_state
 
 router = APIRouter()
 
@@ -18,12 +17,11 @@ def _to_citation_model(c: Citation) -> CitationModel:
 
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest, graph: GraphDep) -> ChatResponse:
-    state = initial_turn_state(request.session_id, request.message)
-    result = await graph.ainvoke(state)
+async def chat(request: ChatRequest, service: ChatServiceDep) -> ChatResponse:
+    result = await service.chat(request.session_id, request.message)
     return ChatResponse(
         session_id=request.session_id,
-        answer=result["answer"],
-        citations=[_to_citation_model(c) for c in result["citations"]],
-        in_scope=result["in_scope"],
+        answer=result.answer,
+        citations=[_to_citation_model(c) for c in result.citations],
+        in_scope=result.in_scope,
     )

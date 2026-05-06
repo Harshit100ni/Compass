@@ -3,6 +3,7 @@ from typing import Annotated, Any
 from fastapi import Depends, Request
 
 from app.adapters import OpenAIEmbedder, RedisMemoryStore, WeaviateStore
+from app.api.services import ChatService, IngestService
 
 
 def get_graph(request: Request) -> Any:
@@ -25,3 +26,15 @@ GraphDep = Annotated[Any, Depends(get_graph)]
 EmbedderDep = Annotated[OpenAIEmbedder, Depends(get_embedder)]
 VectorStoreDep = Annotated[WeaviateStore, Depends(get_vector_store)]
 MemoryStoreDep = Annotated[RedisMemoryStore, Depends(get_memory_store)]
+
+
+def get_chat_service(graph: GraphDep) -> ChatService:
+    return ChatService(graph)
+
+
+def get_ingest_service(embedder: EmbedderDep, vector_store: VectorStoreDep) -> IngestService:
+    return IngestService(embedder, vector_store)
+
+
+ChatServiceDep = Annotated[ChatService, Depends(get_chat_service)]
+IngestServiceDep = Annotated[IngestService, Depends(get_ingest_service)]
