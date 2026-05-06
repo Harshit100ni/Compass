@@ -11,7 +11,6 @@ class _ConfigSlice(BaseModel):
 class OpenAIConfig(_ConfigSlice):
     api_key: SecretStr
     embedding_model: str
-    chat_model: str
 
 
 class CohereConfig(_ConfigSlice):
@@ -41,6 +40,13 @@ class MemoryConfig(_ConfigSlice):
     ttl_seconds: int
 
 
+class AgentsConfig(_ConfigSlice):
+    rewriter_model: str
+    scope_guard_model: str
+    retriever_model: str
+    answerer_model: str
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -58,7 +64,6 @@ class Settings(BaseSettings):
     redis_url: str
 
     openai_embedding_model: str = "text-embedding-3-small"
-    openai_chat_model: str = "gpt-4o-mini"
     retriever_max_iterations: int = 3
     retriever_hybrid_alpha: float = 0.6
     retriever_top_k_retrieve: int = 25
@@ -67,6 +72,11 @@ class Settings(BaseSettings):
     memory_overflow_batch: int = 3
     memory_ttl_seconds: int = 86400
 
+    agents_rewriter_model: str = "gpt-4o-mini"
+    agents_scope_guard_model: str = "gpt-4o-mini"
+    agents_retriever_model: str = "gpt-4o-mini"
+    agents_answerer_model: str = "gpt-4o"
+
     log_level: str = "INFO"
 
     @property
@@ -74,7 +84,6 @@ class Settings(BaseSettings):
         return OpenAIConfig(
             api_key=self.openai_api_key,
             embedding_model=self.openai_embedding_model,
-            chat_model=self.openai_chat_model,
         )
 
     @property
@@ -108,6 +117,15 @@ class Settings(BaseSettings):
             buffer_threshold=self.memory_buffer_threshold,
             overflow_batch=self.memory_overflow_batch,
             ttl_seconds=self.memory_ttl_seconds,
+        )
+
+    @property
+    def agents(self) -> AgentsConfig:
+        return AgentsConfig(
+            rewriter_model=self.agents_rewriter_model,
+            scope_guard_model=self.agents_scope_guard_model,
+            retriever_model=self.agents_retriever_model,
+            answerer_model=self.agents_answerer_model,
         )
 
 

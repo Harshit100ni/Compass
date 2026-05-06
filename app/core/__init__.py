@@ -1,4 +1,5 @@
 from app.core.config import (
+    AgentsConfig,
     CohereConfig,
     MemoryConfig,
     OpenAIConfig,
@@ -11,6 +12,7 @@ from app.core.config import (
 from app.core.logging import configure_logging
 
 __all__ = [
+    "AgentsConfig",
     "CohereConfig",
     "MemoryConfig",
     "OpenAIConfig",
