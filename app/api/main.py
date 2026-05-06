@@ -13,7 +13,7 @@ from app.adapters import (
     WeaviateStore,
 )
 from app.agents import Answerer, Rewriter, ScopeGuard, build_retriever_graph
-from app.api.routes import chat, health
+from app.api.routes import chat, health, upload
 from app.core import configure_logging, get_settings
 from app.memory import Summarizer
 from app.orchestrator import build_graph
@@ -95,3 +95,4 @@ app.add_middleware(
 )
 app.include_router(health.router)
 app.include_router(chat.router)
+app.include_router(upload.router)

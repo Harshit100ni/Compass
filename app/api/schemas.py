@@ -20,6 +20,16 @@ class ChatResponse(BaseModel):
     in_scope: bool
 
 
+class UploadFileResult(BaseModel):
+    filename: str
+    chunks: int
+
+
+class UploadResponse(BaseModel):
+    files: list[UploadFileResult]
+    chunks_indexed: int
+
+
 class HealthStatus(BaseModel):
     status: str
     weaviate: str
