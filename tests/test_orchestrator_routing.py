@@ -1,4 +1,4 @@
-from app.graph import initial_turn_state, route_after_scope_guard
+from app.orchestrator import initial_turn_state, route_after_scope_guard
 
 
 def test_route_after_scope_guard_in_scope_goes_to_retriever():

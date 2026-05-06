@@ -1,4 +1,4 @@
-from app.graph.state import TurnState
+from app.orchestrator.state import TurnState
 
 
 def route_after_scope_guard(state: TurnState) -> str:

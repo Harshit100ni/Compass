@@ -12,10 +12,10 @@ from app.adapters import (
 )
 from app.agents import Answerer, Rewriter, ScopeGuard, build_retriever_graph
 from app.core import configure_logging, get_settings
-from app.graph import build_graph, initial_turn_state
 from app.memory import Summarizer
+from app.orchestrator import build_graph, initial_turn_state
 
-log = structlog.get_logger("compass.graph.smoke")
+log = structlog.get_logger("compass.orchestrator.smoke")
 
 SMOKE_MESSAGES = [
     "How many vacation days do I get per year?",

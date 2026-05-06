@@ -3,13 +3,13 @@ from langgraph.graph import END, START, StateGraph
 
 from app.agents import Answerer, Rewriter, ScopeGuard
 from app.agents.retriever import initial_state as retriever_initial_state
-from app.graph.refusal import REFUSAL_MESSAGE
-from app.graph.routing import route_after_scope_guard
-from app.graph.state import TurnState
 from app.memory import Summarizer, record_turn
+from app.orchestrator.refusal import REFUSAL_MESSAGE
+from app.orchestrator.routing import route_after_scope_guard
+from app.orchestrator.state import TurnState
 from app.protocols import MemoryStore, Turn
 
-log = structlog.get_logger("compass.graph")
+log = structlog.get_logger("compass.orchestrator")
 
 
 def build_graph(
