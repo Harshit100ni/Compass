@@ -1,6 +1,6 @@
-# Chunking & embedding strategy
+# Discovery — Chunking & embedding
 
-How system turns Markdown HR policy documents into retrievable, rerankable, citable chunks — and the evidence behind each choice.
+Research notes from the design phase: how Compass turns Markdown HR policy documents into retrievable, rerankable, citable chunks, and the evidence behind each choice. Captured before implementation as a working document; preserved here so the rationale stays auditable independent of the code.
 
 ## Stack
 
