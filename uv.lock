@@ -315,6 +315,7 @@ dev = [
     { name = "ruff" },
 ]
 ui = [
+    { name = "httpx" },
     { name = "streamlit" },
 ]
 
@@ -322,6 +323,7 @@ ui = [
 requires-dist = [
     { name = "cohere", marker = "extra == 'api'", specifier = ">=5.11" },
     { name = "fastapi", marker = "extra == 'api'", specifier = ">=0.115" },
+    { name = "httpx", marker = "extra == 'ui'", specifier = ">=0.27" },
     { name = "langchain-text-splitters", marker = "extra == 'api'", specifier = ">=0.3" },
     { name = "langgraph", marker = "extra == 'api'", specifier = ">=0.2.50" },
     { name = "openai", marker = "extra == 'api'", specifier = ">=1.55" },
