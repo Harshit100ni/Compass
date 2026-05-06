@@ -1,5 +1,6 @@
 from app.core.config import (
     CohereConfig,
+    MemoryConfig,
     OpenAIConfig,
     RedisConfig,
     RetrieverConfig,
@@ -11,6 +12,7 @@ from app.core.logging import configure_logging
 
 __all__ = [
     "CohereConfig",
+    "MemoryConfig",
     "OpenAIConfig",
     "RedisConfig",
     "RetrieverConfig",
