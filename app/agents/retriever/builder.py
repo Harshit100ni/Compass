@@ -1,24 +1,14 @@
 import json
-from typing import TypedDict
 
 import structlog
 from langgraph.graph import END, START, StateGraph
 
 from app.agents.prompts import RETRIEVER_PERSONA
+from app.agents.retriever.routing import route_after_tool, route_from_agent
+from app.agents.retriever.state import RetrieverState
 from app.protocols import LLM, Embedder, Message, Reranker, RetrievedChunk, VectorStore
 
 log = structlog.get_logger("compass.retriever")
-
-
-class RetrieverState(TypedDict):
-    query: str
-    iteration: int
-    tools_called: list[str]
-    pending_search: str
-    next_action: str
-    candidates: list[RetrievedChunk]
-    final: list[RetrievedChunk]
-    history: list[str]
 
 
 def _format_candidates_summary(candidates: list[RetrievedChunk]) -> str:
@@ -31,34 +21,6 @@ def _format_candidates_summary(candidates: list[RetrievedChunk]) -> str:
         header = c.header_path or "(top)"
         lines.append(f"  {i}. {c.source} > {header} {section} score={retrieved.score:.3f}")
     return "\n".join(lines)
-
-
-def route_from_agent(state: RetrieverState) -> str:
-    action = state.get("next_action", "")
-    if action == "hybrid_search":
-        return "hybrid_search"
-    if action == "rerank":
-        return "rerank"
-    return "finalize"
-
-
-def route_after_tool(state: RetrieverState, max_iterations: int) -> str:
-    if state["iteration"] >= max_iterations:
-        return "finalize"
-    return "agent"
-
-
-def initial_state(query: str) -> RetrieverState:
-    return RetrieverState(
-        query=query,
-        iteration=0,
-        tools_called=[],
-        pending_search="",
-        next_action="",
-        candidates=[],
-        final=[],
-        history=[],
-    )
 
 
 def build_retriever_graph(
