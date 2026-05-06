@@ -3,7 +3,7 @@ import uuid
 import streamlit as st
 
 from app.core import configure_logging, get_settings
-from app.ui.api_client import CompassClient
+from app.ui.api_client import CompassClient, CompassError
 
 configure_logging(get_settings().log_level)
 
@@ -13,6 +13,33 @@ st.set_page_config(page_title="Compass", layout="wide")
 @st.cache_resource
 def _get_client() -> CompassClient:
     return CompassClient()
+
+
+def _render_citations(citations: list[dict]) -> None:
+    if not citations:
+        return
+    with st.expander(f"Sources ({len(citations)})"):
+        for c in citations:
+            label = f"**{c.get('doc_title', '')}**"
+            section = c.get("section_number")
+            if section:
+                label += f" §{section}"
+            header = c.get("header_path")
+            if header:
+                label += f" — {header}"
+            st.markdown(f"- {label}")
+            source = c.get("source")
+            if source:
+                st.caption(source)
+
+
+def _render_error(exc: Exception, base_url: str) -> None:
+    if isinstance(exc, CompassError):
+        st.error(exc.message)
+        if exc.request_id:
+            st.caption(f"request_id: {exc.request_id}")
+    else:
+        st.error(f"API unreachable at {base_url}")
 
 
 def _readiness_badge(client: CompassClient) -> tuple[str, str]:
@@ -51,3 +78,28 @@ with st.sidebar:
 
 st.title("Compass")
 st.caption("Conversational HR policy navigator")
+
+for msg in st.session_state.messages:
+    with st.chat_message(msg["role"]):
+        st.markdown(msg["content"])
+        if msg["role"] == "assistant":
+            _render_citations(msg.get("citations", []))
+
+if user_input := st.chat_input("Ask about HR policies..."):
+    st.session_state.messages.append({"role": "user", "content": user_input})
+    with st.chat_message("user"):
+        st.markdown(user_input)
+
+    with st.chat_message("assistant"), st.spinner("Thinking..."):
+        try:
+            response = client.chat(st.session_state.session_id, user_input)
+        except Exception as exc:
+            _render_error(exc, client.base_url)
+        else:
+            answer = response.get("answer", "")
+            citations = response.get("citations", []) or []
+            st.markdown(answer)
+            _render_citations(citations)
+            st.session_state.messages.append(
+                {"role": "assistant", "content": answer, "citations": citations}
+            )
