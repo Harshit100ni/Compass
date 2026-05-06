@@ -30,7 +30,11 @@ class UploadResponse(BaseModel):
     chunks_indexed: int
 
 
-class HealthStatus(BaseModel):
+class LivenessStatus(BaseModel):
+    status: str
+
+
+class ReadinessStatus(BaseModel):
     status: str
     weaviate: str
     redis: str
