@@ -1,14 +1,10 @@
-from openai import AsyncOpenAI
-
-from app.core import OpenAIConfig
-from app.protocols import Turn
+from app.protocols import LLM, Message, Turn
 
 _SYSTEM_PROMPT = (
-    "You are summarizing an HR policy navigator conversation between a user "
-    "and an assistant. Produce a concise factual summary that preserves the "
-    "user's questions and the policies discussed. Drop conversational filler. "
-    "Keep it to 3-5 sentences. Preserve specific policy names, section "
-    "numbers, and figures the user asked about."
+    "You are summarizing an HR policy navigator conversation between a user and an "
+    "assistant. Produce a concise factual summary that preserves the user's questions "
+    "and the policies discussed. Drop conversational filler. Keep it to 3-5 sentences. "
+    "Preserve specific policy names, section numbers, and figures the user asked about."
 )
 
 
@@ -26,23 +22,14 @@ def build_summary_prompt(existing_summary: str, turns: list[Turn]) -> str:
 
 
 class Summarizer:
-    def __init__(self, config: OpenAIConfig):
-        self._client = AsyncOpenAI(api_key=config.api_key.get_secret_value())
-        self._model = config.chat_model
-
-    async def __aenter__(self) -> "Summarizer":
-        return self
-
-    async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:
-        await self._client.close()
+    def __init__(self, llm: LLM):
+        self._llm = llm
 
     async def summarize(self, existing_summary: str, turns: list[Turn]) -> str:
-        response = await self._client.chat.completions.create(
-            model=self._model,
+        return await self._llm.complete(
             messages=[
-                {"role": "system", "content": _SYSTEM_PROMPT},
-                {"role": "user", "content": build_summary_prompt(existing_summary, turns)},
+                Message(role="system", content=_SYSTEM_PROMPT),
+                Message(role="user", content=build_summary_prompt(existing_summary, turns)),
             ],
             temperature=0.3,
         )
-        return response.choices[0].message.content or ""
