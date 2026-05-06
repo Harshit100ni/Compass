@@ -64,12 +64,19 @@ if "upload_success_msg" not in st.session_state:
 client = _get_client()
 
 with st.sidebar:
-    st.markdown(f"# {_readiness_icon(client)}")
-
-    if st.button("New chat", use_container_width=True):
-        st.session_state.session_id = uuid.uuid4().hex
-        st.session_state.messages = []
-        st.rerun()
+    col_status, col_action = st.columns([1, 4])
+    with col_status:
+        st.button(
+            _readiness_icon(client),
+            disabled=True,
+            use_container_width=True,
+            key="readiness_status",
+        )
+    with col_action:
+        if st.button("New chat", use_container_width=True):
+            st.session_state.session_id = uuid.uuid4().hex
+            st.session_state.messages = []
+            st.rerun()
 
     st.divider()
 
